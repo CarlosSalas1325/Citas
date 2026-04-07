@@ -1,0 +1,146 @@
+export const Role = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  ADMIN: 'ADMIN',
+  PROFESIONAL: 'PROFESIONAL',
+  RECEPCIONISTA: 'RECEPCIONISTA',
+  PACIENTE: 'PACIENTE',
+  CLIENTE: 'CLIENTE',
+} as const;
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const AppointmentStatus = {
+  PENDIENTE: 'PENDIENTE',
+  CONFIRMADA: 'CONFIRMADA',
+  COMPLETADA: 'COMPLETADA',
+  CANCELADA: 'CANCELADA',
+} as const;
+export type AppointmentStatus = (typeof AppointmentStatus)[keyof typeof AppointmentStatus];
+
+export const BusinessType = {
+  ODONTOLOGIA: 'ODONTOLOGIA',
+  MANICURISTA: 'MANICURISTA',
+  GENERAL: 'GENERAL',
+} as const;
+export type BusinessType = (typeof BusinessType)[keyof typeof BusinessType];
+
+export interface Business {
+  id: string;
+  name: string;
+  type: BusinessType;
+  slug: string;
+  phone: string;
+  address: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface User {
+  id: string;
+  businessId: string;
+  name: string;
+  phone: string;
+  role: Role;
+  isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Service {
+  id: string;
+  businessId: string;
+  name: string;
+  description: string;
+  price: number;
+  duration: number;
+  isActive: boolean;
+  createdAt: string;
+  products?: ServiceProduct[];
+}
+
+export interface Product {
+  id: string;
+  businessId: string;
+  name: string;
+  description?: string;
+  stock: number;
+  unit: string;
+  price: number;
+  minStock: number;
+  isActive?: boolean;
+  createdAt: string;
+}
+
+export interface ServiceProduct {
+  id: string;
+  serviceId: string;
+  productId: string;
+  quantityUsed: number;
+  product?: Product;
+}
+
+export interface Appointment {
+  id: string;
+  businessId: string;
+  patientId: string;
+  professionalId: string;
+  serviceId: string;
+  status: AppointmentStatus;
+  dateTime: string;
+  totalPrice: number;
+  notes?: string;
+  createdAt: string;
+  patient?: { name: string; phone: string };
+  professional?: { name: string };
+  service?: { name: string; price: number; duration: number };
+  extraProducts?: AppointmentProduct[];
+}
+
+export interface AppointmentProduct {
+  id: string;
+  appointmentId: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
+}
+
+export interface DashboardStats {
+  todayAppointments: number;
+  todayRevenue: number;
+  lowStockProducts: Product[];
+  appointments: Appointment[];
+}
+
+export interface PortfolioItem {
+  id: string;
+  businessId: string;
+  userId: string;
+  title: string;
+  description?: string;
+  imageUrl: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  authorName?: string;
+}
+
+export interface BusinessSchedule {
+  id: string;
+  businessId: string;
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+  isActive: boolean;
+}
+
+export interface AvailableSlot {
+  time: string;
+  available: boolean;
+}
