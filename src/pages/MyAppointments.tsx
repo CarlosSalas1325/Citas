@@ -23,9 +23,9 @@ export default function MyAppointmentsPage() {
   const past = appointments.filter((a) => a.status === 'COMPLETADA' || a.status === 'CANCELADA');
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Mis Citas</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Mis Citas</h1>
         <p className="text-sm text-muted-foreground">Historial y próximas citas programadas</p>
       </div>
 

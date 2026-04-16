@@ -6,6 +6,13 @@ import type { Service, AvailableSlot, BusinessSchedule } from '@/types';
 
 const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+function formatTime12h(time: string): string {
+  const [h, m] = time.split(':').map(Number);
+  const period = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+}
+
 export default function BookAppointmentPage() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -46,8 +53,16 @@ export default function BookAppointmentPage() {
       .finally(() => setLoadingSlots(false));
   }, [selectedDate, selectedService]);
 
-  // Build min date (today) for the date input
-  const today = new Date().toISOString().split('T')[0];
+  // Build min date (today) for the date input — use local date, not UTC
+  const today = new Date().toLocaleDateString('en-CA');
+
+  // Filter out slots whose time has already passed (only applies when date is today)
+  const now = new Date();
+  const visibleSlots = slots.filter((slot) => {
+    if (selectedDate !== today) return true;
+    const [h, m] = slot.time.split(':').map(Number);
+    return h * 60 + m > now.getHours() * 60 + now.getMinutes();
+  });
 
   // Get active schedule days to guide user
   const activeDays = schedules.filter((s) => s.isActive).map((s) => s.dayOfWeek);
@@ -63,26 +78,23 @@ export default function BookAppointmentPage() {
     setError('');
     setSuccess('');
     try {
-      // Get professionals for this service (first available)
-      const profsRes = await api.get('/users');
-      const professionals = profsRes.data.filter((u: { role: string }) =>
-        u.role === 'PROFESIONAL'
-      );
-      if (professionals.length === 0) {
-        setError('No hay profesionales disponibles');
+      // Find the selected slot to get the assigned professional
+      const slot = slots.find((s) => s.time === selectedSlot && s.available);
+      if (!slot?.professionalId) {
+        setError('No hay profesionales disponibles para ese horario');
         return;
       }
       await api.post('/appointments', {
         serviceId: selectedService,
         patientId: user.id,
-        professionalId: professionals[0].id,
+        professionalId: slot.professionalId,
         dateTime: `${selectedDate}T${selectedSlot}:00`,
-        notes: 'Reservada por el cliente desde la app',
       });
       setSuccess('¡Cita agendada exitosamente!');
       setTimeout(() => navigate('/my-appointments'), 1500);
-    } catch {
-      setError('No se pudo agendar la cita. Intenta otro horario.');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message;
+      setError(typeof msg === 'string' ? msg : Array.isArray(msg) ? msg.join(', ') : 'No se pudo agendar la cita. Intenta otro horario.');
     } finally {
       setSubmitting(false);
     }
@@ -93,7 +105,7 @@ export default function BookAppointmentPage() {
   const selectedServiceData = services.find((s) => s.id === selectedService);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-6">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Agendar Cita</h1>
         <p className="text-sm text-muted-foreground">Selecciona servicio, fecha y horario</p>
@@ -110,7 +122,7 @@ export default function BookAppointmentPage() {
       {schedules.length > 0 && (
         <div className="rounded-lg border border-border bg-card p-4">
           <h3 className="mb-2 text-sm font-medium">Horarios de atención</h3>
-          <div className="grid grid-cols-2 gap-1 text-sm">
+          <div className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
             {schedules.filter((s) => s.isActive).map((s) => (
               <div key={s.dayOfWeek} className="flex justify-between rounded px-2 py-1 odd:bg-muted/50">
                 <span>{DAY_NAMES[s.dayOfWeek]}</span>
@@ -168,11 +180,11 @@ export default function BookAppointmentPage() {
           <label className="mb-1.5 block text-sm font-medium">3. Horario disponible</label>
           {loadingSlots ? (
             <p className="text-sm text-muted-foreground">Buscando horarios...</p>
-          ) : slots.length === 0 ? (
+          ) : visibleSlots.length === 0 ? (
             <p className="text-sm text-muted-foreground">No hay horarios disponibles para esta fecha</p>
           ) : (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-              {slots.map((slot) => (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+              {visibleSlots.map((slot) => (
                 <button
                   key={slot.time}
                   type="button"
@@ -186,7 +198,7 @@ export default function BookAppointmentPage() {
                         : 'border-border bg-card hover:border-primary hover:text-primary'
                   }`}
                 >
-                  {slot.time}
+                  {formatTime12h(slot.time)}
                 </button>
               ))}
             </div>

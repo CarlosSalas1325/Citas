@@ -143,4 +143,6 @@ export interface BusinessSchedule {
 export interface AvailableSlot {
   time: string;
   available: boolean;
+  professionalId?: string;
+  professionalName?: string;
 }

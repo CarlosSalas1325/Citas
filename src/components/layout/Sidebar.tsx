@@ -11,6 +11,8 @@ import {
   CalendarPlus,
   CalendarCheck,
   Clock,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { Role } from '@/types';
@@ -29,7 +31,7 @@ const navItems: { to: string; label: string; icon: React.ElementType; roles: Rol
   { to: '/users', label: 'Usuarios', icon: Users, roles: [Role.ADMIN] },
 ];
 
-export function Sidebar() {
+export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -43,50 +45,78 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-border bg-card">
-      <div className="flex h-16 items-center gap-2 border-b border-border px-6">
-        <CalendarDays className="h-6 w-6 text-primary" />
-        <span className="text-lg font-semibold">SistemaCitas</span>
-      </div>
-
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {filteredItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )
-            }
-          >
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="border-t border-border p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
-            {user?.name?.charAt(0).toUpperCase()}
-          </div>
-          <div className="flex-1 truncate">
-            <p className="text-sm font-medium truncate">{user?.name}</p>
-            <p className="text-xs text-muted-foreground">{user?.role}</p>
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive hover:text-destructive-foreground"
-        >
-          <LogOut className="h-4 w-4" />
-          Cerrar sesión
+    <>
+      {/* Mobile header */}
+      <div className="fixed top-0 left-0 right-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-card px-4 md:hidden">
+        <button onClick={onToggle} className="rounded-lg p-1.5 hover:bg-accent">
+          <Menu className="h-5 w-5" />
         </button>
+        <CalendarDays className="h-5 w-5 text-primary" />
+        <span className="text-base font-semibold">SistemaCitas</span>
       </div>
-    </aside>
+
+      {/* Backdrop */}
+      {open && (
+        <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={onToggle} />
+      )}
+
+      {/* Sidebar panel */}
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-card transition-transform duration-200 md:static md:translate-x-0',
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <div className="flex h-14 items-center justify-between gap-2 border-b border-border px-6 md:h-16">
+          <div className="flex items-center gap-2">
+            <CalendarDays className="h-6 w-6 text-primary" />
+            <span className="text-lg font-semibold">SistemaCitas</span>
+          </div>
+          <button onClick={onToggle} className="rounded-lg p-1 hover:bg-accent md:hidden">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+          {filteredItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onToggle}
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                )
+              }
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="border-t border-border p-4">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+              {user?.name?.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{user?.name}</p>
+              <p className="text-xs text-muted-foreground">{user?.role}</p>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive hover:text-destructive-foreground"
+          >
+            <LogOut className="h-4 w-4" />
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

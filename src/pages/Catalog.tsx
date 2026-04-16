@@ -24,7 +24,7 @@ export default function CatalogPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Catálogo</h1>
         <p className="text-sm text-muted-foreground">Trabajos realizados por nuestros profesionales</p>

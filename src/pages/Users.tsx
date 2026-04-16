@@ -19,9 +19,10 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Usuarios</h1>
+      <h1 className="text-2xl font-bold sm:text-3xl">Usuarios</h1>
 
-      <div className="rounded-xl border border-border bg-card">
+      {/* Desktop table */}
+      <div className="hidden md:block rounded-xl border border-border bg-card">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border text-left text-sm text-muted-foreground">
@@ -61,6 +62,36 @@ export default function UsersPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile cards */}
+      <div className="space-y-3 md:hidden">
+        {users.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted-foreground">No hay usuarios</p>
+        )}
+        {users.map((u) => (
+          <div key={u.id} className="rounded-xl border border-border bg-card p-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="font-medium text-sm">{u.name}</p>
+                <p className="text-xs text-muted-foreground">{u.phone}</p>
+              </div>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                u.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'
+              }`}>
+                {u.role}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+              <span className={`rounded-full px-2 py-0.5 font-medium ${
+                u.isVerified ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+              }`}>
+                {u.isVerified ? 'Verificado' : 'No verificado'}
+              </span>
+              <span>{new Date(u.createdAt).toLocaleDateString('es')}</span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

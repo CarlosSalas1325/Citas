@@ -61,18 +61,18 @@ export default function ScheduleManagePage() {
   const existingDays = new Set(schedules.map((s) => s.dayOfWeek));
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Horarios del Negocio</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">Horarios del Negocio</h1>
           <p className="text-sm text-muted-foreground">Configura los días y horas de atención</p>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           <Plus className="h-4 w-4" />
-          Agregar día
+          <span className="hidden sm:inline">Agregar día</span><span className="sm:hidden">Agregar</span>
         </button>
       </div>
 
@@ -80,7 +80,7 @@ export default function ScheduleManagePage() {
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h3 className="font-medium">Nuevo horario</h3>
           {error && <div className="rounded-lg bg-destructive/10 p-2 text-sm text-destructive">{error}</div>}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium">Día</label>
               <select
@@ -129,61 +129,112 @@ export default function ScheduleManagePage() {
           <p className="text-sm text-muted-foreground">Agrega los días y horas de atención del negocio</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium">Día</th>
-                <th className="px-4 py-3 text-left font-medium">Abre</th>
-                <th className="px-4 py-3 text-left font-medium">Cierra</th>
-                <th className="px-4 py-3 text-left font-medium">Estado</th>
-                <th className="px-4 py-3 text-right font-medium">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {schedules
-                .sort((a, b) => a.dayOfWeek - b.dayOfWeek)
-                .map((item) => (
-                <tr key={item.id} className={!item.isActive ? 'opacity-50' : ''}>
-                  <td className="px-4 py-3 font-medium">{DAY_NAMES[item.dayOfWeek]}</td>
-                  <td className="px-4 py-3">
-                    <input
-                      type="time"
-                      defaultValue={item.openTime}
-                      onBlur={(e) => {
-                        if (e.target.value !== item.openTime) handleUpdate(item, 'openTime', e.target.value);
-                      }}
-                      className="rounded border border-input bg-background px-2 py-1 text-sm"
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input
-                      type="time"
-                      defaultValue={item.closeTime}
-                      onBlur={(e) => {
-                        if (e.target.value !== item.closeTime) handleUpdate(item, 'closeTime', e.target.value);
-                      }}
-                      className="rounded border border-input bg-background px-2 py-1 text-sm"
-                    />
-                  </td>
-                  <td className="px-4 py-3">
+        <>
+          {/* Desktop table */}
+          <div className="hidden md:block overflow-hidden rounded-xl border border-border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  <th className="px-4 py-3 text-left font-medium">Día</th>
+                  <th className="px-4 py-3 text-left font-medium">Abre</th>
+                  <th className="px-4 py-3 text-left font-medium">Cierra</th>
+                  <th className="px-4 py-3 text-left font-medium">Estado</th>
+                  <th className="px-4 py-3 text-right font-medium">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {schedules
+                  .sort((a, b) => a.dayOfWeek - b.dayOfWeek)
+                  .map((item) => (
+                  <tr key={item.id} className={!item.isActive ? 'opacity-50' : ''}>
+                    <td className="px-4 py-3 font-medium">{DAY_NAMES[item.dayOfWeek]}</td>
+                    <td className="px-4 py-3">
+                      <input
+                        type="time"
+                        defaultValue={item.openTime}
+                        onBlur={(e) => {
+                          if (e.target.value !== item.openTime) handleUpdate(item, 'openTime', e.target.value);
+                        }}
+                        className="rounded border border-input bg-background px-2 py-1 text-sm"
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <input
+                        type="time"
+                        defaultValue={item.closeTime}
+                        onBlur={(e) => {
+                          if (e.target.value !== item.closeTime) handleUpdate(item, 'closeTime', e.target.value);
+                        }}
+                        className="rounded border border-input bg-background px-2 py-1 text-sm"
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => handleToggle(item)}
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${item.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+                      >
+                        {item.isActive ? 'Activo' : 'Inactivo'}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button onClick={() => handleDelete(item.id)} className="rounded p-1.5 hover:bg-destructive/10 hover:text-destructive" title="Eliminar">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile cards */}
+          <div className="space-y-3 md:hidden">
+            {schedules
+              .sort((a, b) => a.dayOfWeek - b.dayOfWeek)
+              .map((item) => (
+              <div key={item.id} className={`rounded-xl border border-border bg-card p-4 ${!item.isActive ? 'opacity-50' : ''}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-medium text-sm">{DAY_NAMES[item.dayOfWeek]}</span>
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleToggle(item)}
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${item.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
                     >
                       {item.isActive ? 'Activo' : 'Inactivo'}
                     </button>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button onClick={() => handleDelete(item.id)} className="rounded p-1.5 hover:bg-destructive/10 hover:text-destructive" title="Eliminar">
+                    <button onClick={() => handleDelete(item.id)} className="rounded p-1 hover:bg-destructive/10 hover:text-destructive">
                       <Trash2 className="h-4 w-4" />
                     </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-xs text-muted-foreground">Abre</label>
+                    <input
+                      type="time"
+                      defaultValue={item.openTime}
+                      onBlur={(e) => {
+                        if (e.target.value !== item.openTime) handleUpdate(item, 'openTime', e.target.value);
+                      }}
+                      className="w-full rounded border border-input bg-background px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-muted-foreground">Cierra</label>
+                    <input
+                      type="time"
+                      defaultValue={item.closeTime}
+                      onBlur={(e) => {
+                        if (e.target.value !== item.closeTime) handleUpdate(item, 'closeTime', e.target.value);
+                      }}
+                      className="w-full rounded border border-input bg-background px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
