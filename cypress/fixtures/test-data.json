@@ -1,0 +1,69 @@
+{
+  "_comentario": "Datos de prueba basados en el seed del backend (seeds/001_demo_data.ts). Estos datos ya existen en la base de datos cuando se ejecuta el seed.",
+
+  "password": "123456",
+
+  "dental": {
+    "_comentario": "Clínica Dental Sonrisa — Negocio de tipo ODONTOLOGIA",
+    "businessName": "Clínica Dental Sonrisa",
+    "businessSlug": "clinica-dental-sonrisa",
+    "businessType": "ODONTOLOGIA",
+    "users": {
+      "admin": { "phone": "5551000001", "name": "Admin Dental", "role": "ADMIN" },
+      "profesional1": { "phone": "5551000002", "name": "Dra. María López", "role": "PROFESIONAL" },
+      "profesional2": { "phone": "5551000003", "name": "Dr. Juan Pérez", "role": "PROFESIONAL" },
+      "recepcionista": { "phone": "5551000004", "name": "Ana Recepción", "role": "RECEPCIONISTA" },
+      "paciente1": { "phone": "5551000005", "name": "Carlos Paciente", "role": "PACIENTE" },
+      "paciente2": { "phone": "5551000006", "name": "Laura Paciente", "role": "PACIENTE" }
+    },
+    "services": [
+      { "name": "Limpieza dental", "price": 80, "duration": 45 },
+      { "name": "Obturación (relleno)", "price": 120, "duration": 60 },
+      { "name": "Extracción simple", "price": 90, "duration": 30 },
+      { "name": "Blanqueamiento", "price": 250, "duration": 90 }
+    ]
+  },
+
+  "nails": {
+    "_comentario": "Nails Studio Express — Negocio de tipo MANICURISTA",
+    "businessName": "Nails Studio Express",
+    "businessSlug": "nails-studio-express",
+    "businessType": "MANICURISTA",
+    "users": {
+      "admin": { "phone": "5552000001", "name": "Admin Nails", "role": "ADMIN" },
+      "profesional": { "phone": "5552000002", "name": "Sandra Estilista", "role": "PROFESIONAL" },
+      "cliente1": { "phone": "5552000003", "name": "Fernanda Cliente", "role": "PACIENTE" },
+      "cliente2": { "phone": "5552000004", "name": "Gabriela Cliente", "role": "PACIENTE" }
+    },
+    "services": [
+      { "name": "Manicure gel", "price": 45, "duration": 45 },
+      { "name": "Uñas esculpidas", "price": 80, "duration": 90 },
+      { "name": "Remoción", "price": 20, "duration": 20 }
+    ]
+  },
+
+  "newClient": {
+    "_comentario": "Datos para crear un cliente nuevo en tests de registro",
+    "name": "Cliente Cypress Test",
+    "phone": "5559999001",
+    "password": "test123456"
+  },
+
+  "newProduct": {
+    "_comentario": "Datos para crear un producto en tests de inventario",
+    "name": "Producto Cypress Test",
+    "description": "Producto creado por test automatizado",
+    "stock": 100,
+    "unit": "Piezas",
+    "price": 25.50,
+    "minStock": 10
+  },
+
+  "newService": {
+    "_comentario": "Datos para crear un servicio en tests de servicios",
+    "name": "Servicio Cypress Test",
+    "description": "Servicio creado por test automatizado",
+    "price": 150,
+    "duration": 60
+  }
+}
