@@ -175,9 +175,10 @@ export default function BookAppointmentPage() {
       </div>
 
       {/* Step 3: Slot */}
-      {selectedDate && selectedService && (
-        <div>
-          <label className="mb-1.5 block text-sm font-medium">3. Horario disponible</label>
+      <div>
+        <label className="mb-1.5 block text-sm font-medium">3. Horario disponible</label>
+        {selectedDate && selectedService && (
+          <>
           {loadingSlots ? (
             <p className="text-sm text-muted-foreground">Buscando horarios...</p>
           ) : visibleSlots.length === 0 ? (
@@ -203,8 +204,9 @@ export default function BookAppointmentPage() {
               ))}
             </div>
           )}
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       {/* Book button */}
       <button

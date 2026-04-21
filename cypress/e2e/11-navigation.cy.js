@@ -14,7 +14,7 @@
 // | Ruta              | ADMIN | PROFESIONAL | RECEPCIONISTA | PACIENTE/CLIENTE |
 // |-------------------|-------|-------------|---------------|------------------|
 // | /dashboard        |   ✓   |             |               |                  |
-// | /catalog          |   ✓   |      ✓      |       ✓       |        ✓         |
+// | /catalog          |   ✓   |      ✓      |       ✓      |        ✓         |
 // | /book             |       |             |               |        ✓         |
 // | /my-appointments  |       |             |               |        ✓         |
 // | /appointments     |   ✓   |      ✓      |       ✓       |                  |
@@ -67,14 +67,18 @@ describe('Navegación y Autorización por Rol', () => {
      */
     it('debería mostrar todos los links de navegación para ADMIN', () => {
       // Links que SÍ debe ver el ADMIN
-      cy.contains('Dashboard').should('be.visible');
-      cy.contains('Catálogo').should('be.visible');
-      cy.contains('Citas').should('be.visible');
-      cy.contains('Gestionar Catálogo').should('be.visible');
-      cy.contains('Horarios').should('be.visible');
-      cy.contains('Servicios').should('be.visible');
-      cy.contains('Inventario').should('be.visible');
-      cy.contains('Usuarios').should('be.visible');
+      // Usamos cy.get('nav') para buscar solo dentro de la sidebar y evitar
+      // que cy.contains('Citas') también encuentre 'SistemaCitas' en el header móvil
+      cy.get('nav').within(() => {
+        cy.contains('Dashboard').should('be.visible');
+        cy.contains('Catálogo').should('be.visible');
+        cy.contains('Citas').should('be.visible');
+        cy.contains('Gestionar Catálogo').should('be.visible');
+        cy.contains('Horarios').should('be.visible');
+        cy.contains('Servicios').should('be.visible');
+        cy.contains('Inventario').should('be.visible');
+        cy.contains('Usuarios').should('be.visible');
+      });
     });
 
     /**
@@ -157,9 +161,11 @@ describe('Navegación y Autorización por Rol', () => {
      * - No ve: Dashboard, Servicios, Inventario, Horarios, Usuarios
      */
     it('debería mostrar los links correctos para PROFESIONAL', () => {
-      cy.contains('Catálogo').should('be.visible');
-      cy.contains('Citas').should('be.visible');
-      cy.contains('Gestionar Catálogo').should('be.visible');
+      cy.get('nav').within(() => {
+        cy.contains('Catálogo').should('be.visible');
+        cy.contains('Citas').should('be.visible');
+        cy.contains('Gestionar Catálogo').should('be.visible');
+      });
     });
 
     it('no debería mostrar links de admin para PROFESIONAL', () => {

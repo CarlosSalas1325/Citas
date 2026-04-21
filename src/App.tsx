@@ -32,7 +32,9 @@ export default function App() {
             <Route path="/dashboard" element={<ProtectedRoute allowedRoles={[Role.ADMIN]} />}>
               <Route index element={<DashboardPage />} />
             </Route>
-            <Route path="/appointments" element={<AppointmentsPage />} />
+            <Route element={<ProtectedRoute allowedRoles={[Role.ADMIN, Role.PROFESIONAL, Role.RECEPCIONISTA]} />}>
+              <Route path="/appointments" element={<AppointmentsPage />} />
+            </Route>
             <Route path="/catalog" element={<CatalogPage />} />
             <Route element={<ProtectedRoute allowedRoles={[Role.CLIENTE, Role.PACIENTE]} />}>
               <Route path="/book" element={<BookAppointmentPage />} />

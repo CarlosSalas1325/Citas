@@ -41,6 +41,7 @@ describe('Reserva de Citas (Flujo Cliente)', () => {
       cy.intercept('GET', '**/schedule').as('getSchedule');
       cy.visit('/book');
       cy.wait('@getServices');
+      cy.wait('@getSchedule');
     });
 
     /**
@@ -111,36 +112,37 @@ describe('Reserva de Citas (Flujo Cliente)', () => {
       cy.intercept('GET', '**/schedule/available-slots*').as('getSlots');
       cy.intercept('POST', '**/appointments').as('createAppointment');
 
-      // PASO 1: Seleccionar el primer servicio real (no el placeholder)
-      cy.get('select').first().find('option').eq(1).then(($option) => {
-        const serviceValue = $option.val();
-        cy.get('select').first().select(serviceValue);
+      // PASO 1: Seleccionar el servicio "Limpieza dental" del seed (duración 45 min)
+      // Usamos el nombre del seed en lugar de eq(1) para evitar depender de
+      // servicios de prueba creados por otros tests (03-services.cy.js)
+      cy.get('select').first().contains('option', testData.dental.services[0].name).then(($option) => {
+        cy.get('select').first().select($option.val());
       });
 
-      // PASO 2: Calcular el próximo lunes (día laborable del seed)
+      // PASO 2: Calcular un lunes con suficiente margen para evitar slots
+      // acumulados de ejecuciones previas de los tests (usamos 8 semanas de margen)
       const getNextMonday = () => {
         const today = new Date();
         const dayOfWeek = today.getDay();
         const daysUntilMonday = dayOfWeek === 0 ? 1 : dayOfWeek === 1 ? 7 : 8 - dayOfWeek;
         const nextMonday = new Date(today);
-        nextMonday.setDate(today.getDate() + daysUntilMonday);
+        nextMonday.setDate(today.getDate() + daysUntilMonday + 56); // +8 semanas de buffer
         return nextMonday.toISOString().split('T')[0]; // Formato YYYY-MM-DD
       };
 
       const dateStr = getNextMonday();
 
       // Establecer la fecha en el input type="date"
-      cy.get('input[type="date"]')
-        .invoke('val', dateStr)
-        .trigger('change');
+      cy.get('input[type="date"]').type(dateStr);
 
       // PASO 3: Esperar a que se carguen los horarios disponibles
       cy.wait('@getSlots');
 
       // PASO 4: Seleccionar el primer slot disponible
-      // Los slots son botones con la hora (ej: "08:00", "08:30", etc.)
+      // Los slots se muestran en formato 12h (ej: "8:00 AM", "8:30 AM", etc.)
       // Los slots disponibles NO tienen la clase line-through ni cursor-not-allowed
-      cy.get('button').contains(/^\d{2}:\d{2}$/).first().click();
+      cy.contains(/no hay horarios disponibles/i).should('not.exist');
+      cy.get('button:not([disabled])').contains(/\d{1,2}:\d{2}\s*(AM|PM)/i).first().click({ force: true });
 
       // PASO 5: Click en "Agendar Cita"
       cy.contains('button', 'Agendar Cita').click();
@@ -162,8 +164,8 @@ describe('Reserva de Citas (Flujo Cliente)', () => {
      * El Domingo no tiene horario configurado.
      */
     it('debería mostrar mensaje cuando no hay horarios para la fecha seleccionada', () => {
-      // Seleccionar un servicio primero
-      cy.get('select').first().find('option').eq(1).then(($option) => {
+      // Seleccionar un servicio del seed primero (evitar servicios de tests anteriores)
+      cy.get('select').first().contains('option', testData.dental.services[0].name).then(($option) => {
         cy.get('select').first().select($option.val());
       });
 
@@ -177,9 +179,7 @@ describe('Reserva de Citas (Flujo Cliente)', () => {
         return nextSunday.toISOString().split('T')[0];
       };
 
-      cy.get('input[type="date"]')
-        .invoke('val', getNextSunday())
-        .trigger('change');
+      cy.get('input[type="date"]').type(getNextSunday());
 
       // Debería aparecer un mensaje indicando que no hay horarios
       cy.contains(/no atiende|no hay horarios/i).should('be.visible');

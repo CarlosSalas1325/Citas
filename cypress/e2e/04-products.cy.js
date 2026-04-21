@@ -1,4 +1,4 @@
-// cypress/e2e/04-products.cy.js
+ // cypress/e2e/04-products.cy.js
 
 // =============================================================================
 // PRUEBAS DE GESTIÓN DE INVENTARIO (PRODUCTOS)
@@ -114,6 +114,7 @@ describe('Gestión de Inventario — Productos (Admin)', () => {
 
       // Llenar todos los campos del formulario
       cy.getByName('name').type(productName);
+      cy.getByName('description').type('Descripción de prueba para el producto');
       cy.getByName('stock').type('50');
       cy.getByName('unit').select('Piezas');
       cy.getByName('price').type('15.50');
@@ -184,6 +185,7 @@ describe('Gestión de Inventario — Productos (Admin)', () => {
       cy.intercept('POST', '**/products').as('createTemp');
       cy.contains('button', 'Nuevo Producto').click();
       cy.getByName('name').type(tempProductName);
+      cy.getByName('description').type('Descripción de prueba para el producto para eliminarlo');
       cy.getByName('stock').type('10');
       cy.getByName('unit').select('Piezas');
       cy.getByName('price').type('5');
@@ -232,6 +234,7 @@ describe('Gestión de Inventario — Productos (Admin)', () => {
       // Crear producto con stock IGUAL al mínimo (stock = minStock = 5)
       cy.contains('button', 'Nuevo Producto').click();
       cy.getByName('name').type(lowStockProduct);
+      cy.getByName('description').type('Descripción de prueba para el producto para el stock bajo');
       cy.getByName('stock').type('5');
       cy.getByName('unit').select('Piezas');
       cy.getByName('price').type('10');

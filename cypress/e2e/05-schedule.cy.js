@@ -98,29 +98,30 @@ describe('Gestión de Horarios del Negocio (Admin)', () => {
      */
     it('debería agregar un nuevo día de atención', () => {
       cy.intercept('POST', '**/schedule').as('createSchedule');
-
+      
       // Click en "Agregar día"
       cy.contains('button', /Agregar/i).click();
-
+      
       // El formulario de nuevo horario debería aparecer
       cy.contains('Nuevo horario').should('be.visible');
-
+      
       // Seleccionar "Sábado" del dropdown de días
       // cy.get('select') encuentra el <select>, .select('6') selecciona por valor
       // (0=Domingo, 1=Lunes, ..., 6=Sábado)
       cy.get('select').last().select('6');
-
+      
       // Establecer hora de apertura: 09:00
       // Para inputs type="time", usamos .type() con formato HH:mm
       cy.get('input[type="time"]').first().type('09:00');
-
+      
       // Establecer hora de cierre: 14:00
-      cy.get('input[type="time"]').last().type('14:00');
-
+      //Aqui se utilizo el selector específico para el segundo input de tipo time, ya que hay dos en el formulario (apertura y cierre)
+      cy.get('.grid > :nth-child(3) > .w-full').type('14:00');
+      
       // Guardar el horario
       cy.contains('button', 'Guardar').click();
       cy.wait('@createSchedule');
-
+      
       // Verificar que "Sábado" aparece en la lista
       cy.contains('Sábado').should('be.visible');
     });

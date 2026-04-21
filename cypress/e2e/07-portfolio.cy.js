@@ -88,14 +88,14 @@ describe('Gestión del Portafolio / Catálogo', () => {
       // Usamos el placeholder para seleccionar los inputs
       cy.get('input[placeholder="Título"]').type(title);
       cy.get('input[placeholder*="Descripción"]').type('Descripción de prueba Cypress');
-      cy.get('input[placeholder*="URL"]').type('https://via.placeholder.com/400x300');
+      cy.get('input[placeholder*="URL"]').type('https://picsum.photos/seed/cypress/400/300');
 
       // Guardar
       cy.contains('button', 'Guardar').click();
       cy.wait('@createPortfolio');
 
       // Verificar que aparece en la lista
-      cy.contains(title).should('be.visible');
+      cy.contains(title).scrollIntoView().should('be.visible');
     });
 
     /**
@@ -112,11 +112,11 @@ describe('Gestión del Portafolio / Catálogo', () => {
       cy.intercept('POST', '**/portfolio').as('createTemp');
       cy.contains('button', 'Nueva entrada').click();
       cy.get('input[placeholder="Título"]').type(tempTitle);
-      cy.get('input[placeholder*="URL"]').type('https://via.placeholder.com/400x300');
+      cy.get('input[placeholder*="URL"]').type('https://picsum.photos/seed/cypress/400/300');
       cy.contains('button', 'Guardar').click();
       cy.wait('@createTemp');
 
-      cy.contains(tempTitle).should('be.visible');
+      cy.contains(tempTitle).scrollIntoView().should('be.visible');
 
       // Eliminar la entrada
       cy.intercept('DELETE', '**/portfolio/**').as('deletePortfolio');

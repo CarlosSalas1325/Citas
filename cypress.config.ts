@@ -1,6 +1,7 @@
 import { defineConfig } from "cypress";
 
 export default defineConfig({
+  projectId: 'j3xfyf',
   e2e: {
     /**
      * baseUrl: URL base del frontend. Cypress la usa como prefijo para cy.visit().

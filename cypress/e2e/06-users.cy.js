@@ -62,8 +62,8 @@ describe('Visualización de Usuarios (Admin)', () => {
       const admin = testData.dental.users.admin;
       const profesional = testData.dental.users.profesional1;
 
-      cy.contains(admin.name).should('be.visible');
-      cy.contains(profesional.name).should('be.visible');
+      cy.contains(admin.name).scrollIntoView().should('be.visible');
+      cy.contains(profesional.name).scrollIntoView().should('be.visible');
     });
 
     /**
@@ -74,7 +74,7 @@ describe('Visualización de Usuarios (Admin)', () => {
      * - Verificamos el teléfono del admin que conocemos del seed
      */
     it('debería mostrar el teléfono de los usuarios', () => {
-      cy.contains(testData.dental.users.admin.phone).should('be.visible');
+      cy.contains(testData.dental.users.admin.phone).scrollIntoView().should('be.visible');
     });
 
     /**
@@ -90,7 +90,7 @@ describe('Visualización de Usuarios (Admin)', () => {
      */
     it('debería mostrar los roles de cada usuario', () => {
       cy.contains('ADMIN').should('be.visible');
-      cy.contains('PROFESIONAL').should('be.visible');
+      cy.contains('PROFESIONAL').scrollIntoView().should('be.visible');
     });
 
     /**
