@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '@/api/client';
 import type { PortfolioItem } from '@/types';
-import { Trash2, Plus, Eye, EyeOff } from 'lucide-react';
+import { Trash2, Plus, Eye, EyeOff, ImagePlus, Loader2 } from 'lucide-react';
 
 export default function PortfolioManagePage() {
   const [items, setItems] = useState<PortfolioItem[]>([]);
@@ -9,7 +9,9 @@ export default function PortfolioManagePage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', imageUrl: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchItems = () => {
     api.get('/portfolio/manage').then((r) => setItems(r.data)).finally(() => setLoading(false));
@@ -17,12 +19,34 @@ export default function PortfolioManagePage() {
 
   useEffect(() => { fetchItems(); }, []);
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setUploading(true);
+    setError('');
+    try {
+      const { data } = await api.post<{ url: string }>('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setForm((prev) => ({ ...prev, imageUrl: data.url }));
+    } catch {
+      setError('Error al subir la imagen. Verifica el formato (jpeg, png, webp, gif, máx 5MB).');
+    } finally {
+      setUploading(false);
+      // Reset input so same file can be re-selected if needed
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const handleCreate = async () => {
     if (!form.title.trim() || !form.imageUrl.trim()) {
       setError('Título e imagen son requeridos');
       return;
-    }
-    setSubmitting(true);
+    }    setSubmitting(true);
     setError('');
     try {
       await api.post('/portfolio', form);
@@ -85,25 +109,52 @@ export default function PortfolioManagePage() {
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
+
+          {/* File picker */}
           <input
-            placeholder="URL de la imagen (Cloudinary, etc.)"
-            value={form.imageUrl}
-            onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={handleFileChange}
           />
-          {form.imageUrl && (
-            <img src={form.imageUrl} alt="Preview" className="h-40 rounded-lg object-cover" />
-          )}
+          <div
+            onClick={() => !uploading && fileInputRef.current?.click()}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-input p-6 transition-colors hover:border-primary hover:bg-muted/50 ${uploading ? 'cursor-not-allowed opacity-60' : ''}`}
+          >
+            {uploading ? (
+              <>
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">Subiendo imagen...</p>
+              </>
+            ) : form.imageUrl ? (
+              <>
+                <img src={form.imageUrl} alt="Preview" className="h-40 rounded-lg object-cover" />
+                <p className="text-xs text-muted-foreground">Haz clic para cambiar la imagen</p>
+              </>
+            ) : (
+              <>
+                <ImagePlus className="h-8 w-8 text-muted-foreground" />
+                <p className="text-sm font-medium">Haz clic para subir una imagen</p>
+                <p className="text-xs text-muted-foreground">jpeg, png, webp, gif — máx. 5 MB</p>
+              </>
+            )}
+          </div>
           <div className="flex gap-2">
             <button
               onClick={handleCreate}
-              disabled={submitting}
+              disabled={submitting || uploading}
               className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {submitting ? 'Guardando...' : 'Guardar'}
             </button>
             <button
-              onClick={() => { setShowForm(false); setError(''); }}
+              onClick={() => {
+                setShowForm(false);
+                setError('');
+                setForm({ title: '', description: '', imageUrl: '' });
+                if (fileInputRef.current) fileInputRef.current.value = '';
+              }}
               className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted"
             >
               Cancelar
