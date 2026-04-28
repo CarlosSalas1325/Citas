@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -32,8 +32,14 @@ const navItems: { to: string; label: string; icon: React.ElementType; roles: Rol
 ];
 
 export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  const { user, logout } = useAuthStore();
+  const { user, logout, businessName, fetchBusinessName } = useAuthStore();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user && !businessName) {
+      fetchBusinessName();
+    }
+  }, [user, businessName, fetchBusinessName]);
 
   const handleLogout = () => {
     logout();
@@ -52,7 +58,7 @@ export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => voi
           <Menu className="h-5 w-5" />
         </button>
         <CalendarDays className="h-5 w-5 text-primary" />
-        <span className="text-base font-semibold">SistemaCitas</span>
+        <span className="text-base font-semibold">{businessName ?? 'SistemaCitas'}</span>
       </div>
 
       {/* Backdrop */}
@@ -70,7 +76,7 @@ export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => voi
         <div className="flex h-14 items-center justify-between gap-2 border-b border-border px-6 md:h-16">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-6 w-6 text-primary" />
-            <span className="text-lg font-semibold">SistemaCitas</span>
+            <span className="text-lg font-semibold">{businessName ?? 'SistemaCitas'}</span>
           </div>
           <button onClick={onToggle} className="rounded-lg p-1 hover:bg-accent md:hidden">
             <X className="h-5 w-5" />

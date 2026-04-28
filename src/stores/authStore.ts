@@ -9,6 +9,7 @@ interface AuthState {
   refreshToken: string | null;
   isAuthenticated: boolean;
   devOtpCode: string | null;
+  businessName: string | null;
 
   login: (phone: string, password: string) => Promise<void>;
   register: (name: string, phone: string, password: string, businessId: string) => Promise<void>;
@@ -16,6 +17,7 @@ interface AuthState {
   resendOtp: (phone: string) => Promise<void>;
   logout: () => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
+  fetchBusinessName: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -26,6 +28,7 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       isAuthenticated: false,
       devOtpCode: null,
+      businessName: null,
 
       login: async (phone: string, password: string) => {
         const { data } = await apiClient.post('/auth/login', { phone, password });
@@ -35,6 +38,10 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: data.refreshToken,
           isAuthenticated: true,
         });
+        try {
+          const biz = await apiClient.get('/businesses/me');
+          set({ businessName: biz.data.name ?? null });
+        } catch { /* ignore */ }
       },
 
       register: async (name: string, phone: string, password: string, businessId: string) => {
@@ -51,6 +58,10 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: true,
           devOtpCode: data.otpCode ?? null,
         });
+        try {
+          const biz = await apiClient.get('/businesses/me');
+          set({ businessName: biz.data.name ?? null });
+        } catch { /* ignore */ }
       },
 
       verifyOtp: async (phone: string, code: string) => {
@@ -73,7 +84,15 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: null,
           isAuthenticated: false,
           devOtpCode: null,
+          businessName: null,
         });
+      },
+
+      fetchBusinessName: async () => {
+        try {
+          const biz = await apiClient.get('/businesses/me');
+          set({ businessName: biz.data.name ?? null });
+        } catch { /* ignore */ }
       },
 
       setTokens: (accessToken: string, refreshToken: string) => {
@@ -87,6 +106,7 @@ export const useAuthStore = create<AuthState>()(
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
         isAuthenticated: state.isAuthenticated,
+        businessName: state.businessName,
       }),
     },
   ),

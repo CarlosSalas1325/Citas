@@ -25,6 +25,7 @@ export default function AppointmentsPage() {
   const [showModal, setShowModal] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState<Appointment | null>(null);
   const [extraProducts, setExtraProducts] = useState<{ productId: string; quantity: number }[]>([]);
+  const [completeError, setCompleteError] = useState('');
   const [loading, setLoading] = useState(true);
 
   const {
@@ -66,6 +67,7 @@ export default function AppointmentsPage() {
       if (apt) {
         setShowCompleteModal(apt);
         setExtraProducts([]);
+        setCompleteError('');
         return;
       }
     }
@@ -79,11 +81,17 @@ export default function AppointmentsPage() {
 
   const handleComplete = async () => {
     if (!showCompleteModal) return;
-    await apiClient.post(`/appointments/${showCompleteModal.id}/complete`, {
-      extraProducts: extraProducts.filter((ep) => ep.productId),
-    });
-    setShowCompleteModal(null);
-    fetchAppointments();
+    setCompleteError('');
+    try {
+      await apiClient.post(`/appointments/${showCompleteModal.id}/complete`, {
+        extraProducts: extraProducts.filter((ep) => ep.productId),
+      });
+      setShowCompleteModal(null);
+      fetchAppointments();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message;
+      setCompleteError(typeof msg === 'string' ? msg : Array.isArray(msg) ? msg.join(', ') : 'No se pudo completar la cita.');
+    }
   };
 
   if (loading) {
@@ -285,6 +293,9 @@ export default function AppointmentsPage() {
                 + Agregar producto extra
               </button>
             </div>
+            {completeError && (
+              <p className="mb-3 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{completeError}</p>
+            )}
             <div className="flex justify-end gap-3">
               <button onClick={() => setShowCompleteModal(null)} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-accent">Cancelar</button>
               <button onClick={handleComplete} className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">Completar Cita</button>
