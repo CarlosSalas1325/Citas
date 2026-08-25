@@ -5,7 +5,7 @@ import type { User } from '@/types';
  * Google Sign-In client id. Empty/undefined disables Google sign-in entirely and the app
  * falls back to phone + password.
  */
-export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as
+export const GOOGLE_CLIENT_ID = import.meta.env.GOOGLE_CLIENT_ID as
   | string
   | undefined;
 
