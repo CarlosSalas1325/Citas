@@ -21,6 +21,17 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // 402 = the free trial ran out and there is no active subscription. The API will refuse
+    // every product call until they pay, so send them to the one page that can fix it.
+    // A full assignment (not react-router) because this lives outside the router tree.
+    if (
+      error.response?.status === 402 &&
+      !window.location.pathname.startsWith('/billing')
+    ) {
+      window.location.assign('/billing');
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 

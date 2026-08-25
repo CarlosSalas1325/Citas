@@ -13,7 +13,9 @@ export default function VerifyOtpPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    // OTP verifies a phone number, so an account without one has nothing to verify here
+    // (a Google account collects its phone at /complete-profile instead).
+    if (!user?.phone) return;
 
     setLoading(true);
     setError('');
@@ -28,7 +30,7 @@ export default function VerifyOtpPage() {
   };
 
   const handleResend = async () => {
-    if (!user) return;
+    if (!user?.phone) return;
     setResending(true);
     setResendMsg('');
     setError('');

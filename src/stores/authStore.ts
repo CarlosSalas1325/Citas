@@ -1,7 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { User } from '@/types';
+import type { User, GoogleBusinessPrompt } from '@/types';
 import apiClient from '@/api/client';
+
+/**
+ * Signing in with Google either lands a session or comes back asking which business to use
+ * (the person has no account yet, or has one in several businesses).
+ */
+export type GoogleLoginResult =
+  | { status: 'authenticated'; user: User }
+  | { status: 'needs-business'; prompt: GoogleBusinessPrompt };
 
 interface AuthState {
   user: User | null;
@@ -13,9 +21,13 @@ interface AuthState {
 
   login: (phone: string, password: string) => Promise<void>;
   register: (name: string, phone: string, password: string, businessId: string) => Promise<void>;
+  loginWithGoogle: (credential: string, businessId?: string) => Promise<GoogleLoginResult>;
+  completeProfile: (phone: string) => Promise<void>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
   resendOtp: (phone: string) => Promise<void>;
   logout: () => void;
+  /** Adopts a session minted elsewhere (business signup), same shape as a login. */
+  setSession: (user: User, accessToken: string, refreshToken: string) => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
   fetchBusinessName: () => Promise<void>;
 }
@@ -64,6 +76,37 @@ export const useAuthStore = create<AuthState>()(
         } catch { /* ignore */ }
       },
 
+      loginWithGoogle: async (credential: string, businessId?: string) => {
+        const { data } = await apiClient.post('/auth/google', {
+          credential,
+          ...(businessId ? { businessId } : {}),
+        });
+
+        // The server answers with the business choices instead of a session when it cannot
+        // tell which business this Google identity belongs to.
+        if (data.needsBusiness) {
+          return { status: 'needs-business' as const, prompt: data as GoogleBusinessPrompt };
+        }
+
+        set({
+          user: data.user,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          isAuthenticated: true,
+        });
+        try {
+          const biz = await apiClient.get('/businesses/me');
+          set({ businessName: biz.data.name ?? null });
+        } catch { /* ignore */ }
+
+        return { status: 'authenticated' as const, user: data.user as User };
+      },
+
+      completeProfile: async (phone: string) => {
+        const { data } = await apiClient.patch('/auth/complete-profile', { phone });
+        set({ user: data.user });
+      },
+
       verifyOtp: async (phone: string, code: string) => {
         await apiClient.post('/auth/verify-otp', { phone, code });
         set((state) => ({
@@ -93,6 +136,14 @@ export const useAuthStore = create<AuthState>()(
           const biz = await apiClient.get('/businesses/me');
           set({ businessName: biz.data.name ?? null });
         } catch { /* ignore */ }
+      },
+
+      setSession: (user: User, accessToken: string, refreshToken: string) => {
+        set({ user, accessToken, refreshToken, isAuthenticated: true });
+        void apiClient
+          .get('/businesses/me')
+          .then((biz) => set({ businessName: biz.data.name ?? null }))
+          .catch(() => { /* name is cosmetic; the session is already valid */ });
       },
 
       setTokens: (accessToken: string, refreshToken: string) => {

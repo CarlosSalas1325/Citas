@@ -11,6 +11,7 @@ import {
   CalendarPlus,
   CalendarCheck,
   Clock,
+  CreditCard,
   Menu,
   X,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ const navItems: { to: string; label: string; icon: React.ElementType; roles: Rol
   { to: '/services', label: 'Servicios', icon: Scissors, roles: [Role.ADMIN] },
   { to: '/products', label: 'Inventario', icon: Package, roles: [Role.ADMIN] },
   { to: '/users', label: 'Usuarios', icon: Users, roles: [Role.ADMIN] },
+  { to: '/billing', label: 'Suscripción', icon: CreditCard, roles: [Role.ADMIN, Role.SUPER_ADMIN] },
 ];
 
 export function Sidebar({ open, onToggle }: { open: boolean; onToggle: () => void }) {

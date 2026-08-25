@@ -13,6 +13,12 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     return <Navigate to="/login" replace />;
   }
 
+  // A Google account starts without a phone; the business needs one before the account is
+  // used to book anything, so every protected route funnels through the profile form first.
+  if (user.needsProfile) {
+    return <Navigate to="/complete-profile" replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to="/catalog" replace />;
   }

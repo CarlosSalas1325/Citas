@@ -5,7 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore } from '@/stores/authStore';
 import api from '@/api/client';
-import { Role } from '@/types';
+import { GoogleSignInButton } from '@/components/auth';
+import { landingRouteFor } from '@/lib/authRouting';
 
 interface BusinessInfo {
   id: string;
@@ -39,12 +40,14 @@ export default function BusinessAuthPage() {
   const navigate = useNavigate();
   const loginFn = useAuthStore((s) => s.login);
   const registerFn = useAuthStore((s) => s.register);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
 
   const [business, setBusiness] = useState<BusinessInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [tab, setTab] = useState<'login' | 'register'>('login');
   const [error, setError] = useState('');
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -62,11 +65,7 @@ export default function BusinessAuthPage() {
     try {
       setError('');
       await loginFn(data.phone, data.password);
-      const user = useAuthStore.getState().user;
-      const dest = user?.role === Role.ADMIN ? '/dashboard'
-        : (user?.role === Role.CLIENTE || user?.role === Role.PACIENTE) ? '/catalog'
-        : '/appointments';
-      navigate(dest);
+      navigate(landingRouteFor(useAuthStore.getState().user));
     } catch {
       setError('Credenciales incorrectas');
     }
@@ -80,6 +79,27 @@ export default function BusinessAuthPage() {
       navigate('/catalog');
     } catch {
       setError('Error al registrarse. El teléfono ya puede estar en uso.');
+    }
+  };
+
+  // The business is known from the slug, so Google sign-in resolves in one step here —
+  // no business picker, and a first-time user is created directly in this business.
+  const onGoogle = async (credential: string) => {
+    if (!business) return;
+    try {
+      setError('');
+      setGoogleBusy(true);
+      const result = await loginWithGoogle(credential, business.id);
+      if (result.status === 'authenticated') {
+        navigate(landingRouteFor(result.user));
+      }
+    } catch (err) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+        'No se pudo iniciar sesión con Google.';
+      setError(message);
+    } finally {
+      setGoogleBusy(false);
     }
   };
 
@@ -212,6 +232,16 @@ export default function BusinessAuthPage() {
             </button>
           </form>
         )}
+
+        {/* Same button for both tabs: with Google there is no separate sign-up — the account
+            is created on first use. */}
+        <div className="mt-6">
+          <GoogleSignInButton
+            disabled={googleBusy}
+            onCredential={onGoogle}
+            onError={setError}
+          />
+        </div>
       </div>
     </div>
   );

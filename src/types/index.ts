@@ -39,9 +39,14 @@ export interface User {
   id: string;
   businessId: string;
   name: string;
-  phone: string;
+  /** Null for a Google account that has not completed its profile yet. */
+  phone: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
   role: Role;
   isVerified: boolean;
+  /** True while the account still has no phone — the app routes to /complete-profile. */
+  needsProfile?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -145,4 +150,79 @@ export interface AvailableSlot {
   available: boolean;
   professionalId?: string;
   professionalName?: string;
+}
+
+/** Minimal business shape returned by the Google business picker. */
+export interface BusinessChoice {
+  id: string;
+  name: string;
+  type: BusinessType;
+  slug: string;
+}
+
+/**
+ * Answer from POST /auth/google when the server could not resolve which business the
+ * Google identity belongs to. Resend the same credential with the chosen businessId.
+ */
+export interface GoogleBusinessPrompt {
+  needsBusiness: true;
+  isNewUser: boolean;
+  email: string;
+  name: string;
+  businesses: BusinessChoice[];
+}
+
+export const SubscriptionStatus = {
+  INCOMPLETE: 'incomplete',
+  INCOMPLETE_EXPIRED: 'incomplete_expired',
+  TRIALING: 'trialing',
+  ACTIVE: 'active',
+  PAST_DUE: 'past_due',
+  CANCELED: 'canceled',
+  UNPAID: 'unpaid',
+  PAUSED: 'paused',
+} as const;
+export type SubscriptionStatus =
+  (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+export interface Subscription {
+  id: string;
+  status: SubscriptionStatus;
+  priceId: string;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  cancelAt: string | null;
+  canceledAt: string | null;
+  /** Still running, but set to end at currentPeriodEnd instead of renewing. */
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface Invoice {
+  id: string;
+  number: string | null;
+  status: string | null;
+  /** Amounts are in the currency's minor unit (cents), as Stripe reports them. */
+  amountPaid: number;
+  amountDue: number;
+  currency: string;
+  created: number;
+  hostedInvoiceUrl: string | null;
+  invoicePdf: string | null;
+}
+
+/** Whether the business may use the product right now, and why. */
+export interface BusinessAccess {
+  state: 'trial' | 'subscribed' | 'expired';
+  allowed: boolean;
+  trialDaysLeft: number;
+  trialEndsAt: string | null;
+  subscriptionStatus: string | null;
+}
+
+export interface BillingState {
+  hasSubscription: boolean;
+  billingEmail: string | null;
+  access: BusinessAccess;
+  subscription: Subscription | null;
+  invoices: Invoice[];
 }
