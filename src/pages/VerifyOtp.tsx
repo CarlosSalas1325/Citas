@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuthStore } from '@/stores/authStore';
+import { AuthLayout } from '@/components/layout';
 
 export default function VerifyOtpPage() {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ export default function VerifyOtpPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30">
+    <AuthLayout>
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
         <h1 className="mb-2 text-2xl font-bold">Verificar Teléfono</h1>
         <p className="mb-6 text-sm text-muted-foreground">
@@ -102,6 +103,6 @@ export default function VerifyOtpPage() {
           {resending ? 'Reenviando...' : '¿No recibiste el código? Reenviar'}
         </button>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore } from '@/stores/authStore';
+import { AuthLayout } from '@/components/layout';
 import { GoogleSignInButton, BusinessPicker } from '@/components/auth';
 import { landingRouteFor } from '@/lib/authRouting';
 import type { GoogleBusinessPrompt } from '@/types';
@@ -68,7 +69,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <AuthLayout>
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
         {error && (
           <div className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
@@ -146,6 +147,6 @@ export default function LoginPage() {
           </>
         )}
       </div>
-    </div>
+    </AuthLayout>
   );
 }

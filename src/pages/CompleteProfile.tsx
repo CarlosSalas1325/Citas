@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Phone } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+import { AuthLayout } from '@/components/layout';
 import { landingRouteFor } from '@/lib/authRouting';
 
 const schema = z.object({
@@ -48,7 +49,7 @@ export default function CompleteProfilePage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <AuthLayout>
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
         <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10">
           <Phone className="h-5 w-5 text-primary" />
@@ -90,6 +91,6 @@ export default function CompleteProfilePage() {
           </button>
         </form>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

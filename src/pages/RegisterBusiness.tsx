@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Store, Sparkles } from 'lucide-react';
 import apiClient from '@/api/client';
 import { useAuthStore } from '@/stores/authStore';
+import { AuthLayout } from '@/components/layout';
 import { GoogleSignInButton } from '@/components/auth';
 import { landingRouteFor } from '@/lib/authRouting';
 import { BusinessType } from '@/types';
@@ -129,7 +130,7 @@ export default function RegisterBusinessPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <AuthLayout brandSide="right">
       <div className="w-full max-w-lg rounded-xl border border-border bg-card p-8 shadow-sm">
         <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10">
           <Store className="h-5 w-5 text-primary" />
@@ -250,6 +251,6 @@ export default function RegisterBusinessPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

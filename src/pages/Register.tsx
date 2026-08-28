@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { Store, User } from 'lucide-react';
+import { AuthLayout } from '@/components/layout';
 
 /**
  * Generic /register: there are two different things "registering" can mean here, so instead
@@ -9,7 +10,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <AuthLayout>
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
         <h1 className="mb-2 text-2xl font-bold">Crear cuenta</h1>
         <p className="mb-6 text-sm text-muted-foreground">¿Qué quieres hacer?</p>
@@ -51,6 +52,6 @@ export default function RegisterPage() {
           Ya tengo cuenta
         </button>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

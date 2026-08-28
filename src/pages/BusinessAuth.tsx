@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore } from '@/stores/authStore';
 import api from '@/api/client';
+import { AuthLayout } from '@/components/layout';
 import { GoogleSignInButton } from '@/components/auth';
 import { landingRouteFor } from '@/lib/authRouting';
 
@@ -128,7 +129,7 @@ export default function BusinessAuthPage() {
     'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30">
+    <AuthLayout>
       <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
         <div className="mb-6 text-center">
           <h1 className="text-2xl font-bold">{business.name}</h1>
@@ -243,6 +244,6 @@ export default function BusinessAuthPage() {
           />
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
